@@ -1,0 +1,114 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "risk-throne"
+version = "0.1.0"
+description = "Tools for those who would govern uncertainty, not just measure it."
+readme = "README.md"
+authors = [
+    {name = "Risk-Throne Team", email = "contact@risk-throne.io"}
+]
+license = {text = "MIT"}
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Risk Managers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+keywords = ["risk", "assessment", "framework", "security", "reliability", "governance"]
+dependencies = [
+    "pandas>=1.5.0",
+    "numpy>=1.24.0",
+    "scikit-learn>=1.2.0",
+    "matplotlib>=3.7.0",
+    "networkx>=3.0",
+    "requests>=2.28.0"
+]
+requires-python = ">=3.8"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-benchmark>=4.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "bandit>=1.7.0",
+    "safety>=2.0.0"
+]
+intelligence = [
+    "beautifulsoup4>=4.11.0",
+    "nltk>=3.8.0",
+    "textblob>=0.17.0"
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/risk-throne"
+Documentation = "https://github.com/yourusername/risk-throne#readme"
+Repository = "https://github.com/yourusername/risk-throne"
+Issues = "https://github.com/yourusername/risk-throne/issues"
+Changelog = "https://github.com/yourusername/risk-throne/releases"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "instruments*",
+    "foundry*", 
+    "core*",
+    "patterns*",
+    "docs*",
+    "protocols*",
+    "tests*"
+]
+
+[tool.black]
+line-length = 88
+target-version = ['py38']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.flake8]
+max-line-length = 127
+extend-ignore = ["E203", "W503"]
+exclude = [".git", "__pycache__", "build", "dist", ".venv"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers"
+testpaths = ["tests"]
+markers = [
+    "performance: performance benchmarks",
+    "integration: integration tests",
+    "validation: validation tests",
+    "slow: slow tests"
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning"
+]

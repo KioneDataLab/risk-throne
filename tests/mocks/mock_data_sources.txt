@@ -1,0 +1,175 @@
+"""
+Mock data sources for testing.
+"""
+
+import pandas as pd
+import numpy as np
+from datetime import datetime, timedelta
+
+class MockTimeSeriesDataSource:
+    """Mock time series data source for trend analysis testing."""
+    
+    @staticmethod
+    def generate_risk_timeseries(
+        start_date='2024-01-01',
+        periods=100,
+        freq='D',
+        base_risk=0.5,
+        trend_slope=0.001,
+        seasonality_amplitude=0.1,
+        seasonality_period=7,
+        noise_level=0.05,
+        anomaly_indices=None,
+        anomaly_magnitude=0.3
+    ):
+        """
+        Generate synthetic risk time series data.
+        
+        Args:
+            start_date: Start date for time series
+            periods: Number of periods
+            freq: Frequency ('D' for daily, 'H' for hourly, etc.)
+            base_risk: Base risk level (0-1)
+            trend_slope: Daily trend slope
+            seasonality_amplitude: Amplitude of seasonal pattern
+            seasonality_period: Period of seasonal pattern
+            noise_level: Level of random noise
+            anomaly_indices: List of indices to inject anomalies
+            anomaly_magnitude: Magnitude of anomalies
+        
+        Returns:
+            pandas Series with DateTimeIndex
+        """
+        # Generate dates
+        dates = pd.date_range(start=start_date, periods=periods, freq=freq)
+        
+        # Generate components
+        trend = base_risk + trend_slope * np.arange(periods)
+        seasonality = seasonality_amplitude * np.sin(2 * np.pi * np.arange(periods) / seasonality_period)
+        noise = noise_level * np.random.randn(periods)
+        
+        # Combine
+        risk_values = trend + seasonality + noise
+        
+        # Add anomalies if specified
+        if anomaly_indices:
+            for idx in anomaly_indices:
+                if 0 <= idx < periods:
+                    risk_values[idx] += anomaly_magnitude
+        
+        # Clip to valid range
+        risk_values = np.clip(risk_values, 0, 1)
+        
+        return pd.Series(risk_values, index=dates, name='risk_score')
+    
+    @staticmethod
+    def generate_system_metrics(
+        system_count=10,
+        metrics=['cpu_usage', 'memory_usage', 'error_rate', 'response_time', 'throughput']
+    ):
+        """
+        Generate mock system metrics.
+        
+        Args:
+            system_count: Number of systems
+            metrics: List of metric names
+        
+        Returns:
+            Dictionary of DataFrames
+        """
+        data = {}
+        
+        for metric in metrics:
+            # Generate different patterns for different metrics
+            if metric == 'cpu_usage':
+                values = np.random.uniform(0.1, 0.9, system_count)
+            elif metric == 'memory_usage':
+                values = np.random.uniform(0.2, 0.95, system_count)
+            elif metric == 'error_rate':
+                values = np.random.exponential(0.05, system_count)
+                values = np.clip(values, 0, 1)
+            elif metric == 'response_time':
+                values = np.random.lognormal(2.0, 0.5, system_count)
+            elif metric == 'throughput':
+                values = np.random.normal(1000, 200, system_count)
+            else:
+                values = np.random.random(system_count)
+            
+            system_names = [f'system_{i:03d}' for i in range(system_count)]
+            data[metric] = pd.Series(values, index=system_names, name=metric)
+        
+        return data
+
+
+class MockSystemFailureData:
+    """Mock system failure data for reliability testing."""
+    
+    @staticmethod
+    def generate_failure_events(
+        system_count=50,
+        observation_period_days=365,
+        failure_rate=0.1  # 10% of systems fail during observation
+    ):
+        """
+        Generate mock system failure events.
+        
+        Args:
+            system_count: Number of systems
+            observation_period_days: Observation period in days
+            failure_rate: Proportion of systems that fail
+        
+        Returns:
+            DataFrame with failure events
+        """
+        n_failures = int(system_count * failure_rate)
+        
+        data = []
+        for i in range(system_count):
+            system_id = f'sys_{i:04d}'
+            
+            # Generate system characteristics
+            age_days = np.random.randint(30, 365*3)
+            complexity = np.random.beta(2, 5)  # Most systems low complexity
+            team_size = np.random.randint(1, 10)
+            monitoring = np.random.beta(3, 2)  # Most systems well-monitored
+            
+            # Determine if system fails
+            fails = i < n_failures
+            
+            if fails:
+                # Time to failure (some systems fail early, some later)
+                ttf = np.random.weibull(1.5) * (observation_period_days / 2)
+                ttf = min(max(ttf, 1), observation_period_days)
+                
+                failure_time = datetime.now() - timedelta(days=observation_period_days - ttf)
+                failure_reason = np.random.choice([
+                    'hardware_failure', 'software_bug', 'configuration_error',
+                    'dependency_failure', 'human_error', 'resource_exhaustion'
+                ])
+                
+                data.append({
+                    'system_id': system_id,
+                    'age_days': age_days,
+                    'complexity': complexity,
+                    'team_size': team_size,
+                    'monitoring_coverage': monitoring,
+                    'failed': True,
+                    'time_to_failure': ttf,
+                    'failure_time': failure_time,
+                    'failure_reason': failure_reason
+                })
+            else:
+                # System survived observation period
+                data.append({
+                    'system_id': system_id,
+                    'age_days': age_days,
+                    'complexity': complexity,
+                    'team_size': team_size,
+                    'monitoring_coverage': monitoring,
+                    'failed': False,
+                    'time_to_failure': observation_period_days,  # Censored at observation end
+                    'failure_time': None,
+                    'failure_reason': None
+                })
+        
+        return pd.DataFrame(data)

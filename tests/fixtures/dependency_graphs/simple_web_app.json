@@ -1,0 +1,58 @@
+{
+  "load_balancer": {
+    "dependencies": ["web_server_1", "web_server_2"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 5,
+    "system_type": "digital",
+    "team_size": 2
+  },
+  "web_server_1": {
+    "dependencies": ["app_server", "cache"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 15,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "web_server_2": {
+    "dependencies": ["app_server", "cache"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 15,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "app_server": {
+    "dependencies": ["database", "auth_service"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 30,
+    "system_type": "digital",
+    "team_size": 4
+  },
+  "database": {
+    "dependencies": ["storage"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 120,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "cache": {
+    "dependencies": [],
+    "failure_impact": "MEDIUM",
+    "recovery_time_minutes": 5,
+    "system_type": "digital",
+    "team_size": 1
+  },
+  "auth_service": {
+    "dependencies": ["database"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 25,
+    "system_type": "digital",
+    "team_size": 2
+  },
+  "storage": {
+    "dependencies": [],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 180,
+    "system_type": "digital",
+    "team_size": 2
+  }
+}

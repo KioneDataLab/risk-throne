@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install build twine
+    
+    - name: Run all tests
+      run: |
+        pytest tests/ -v --tb=short
+    
+    - name: Build package
+      run: |
+        python -m build
+    
+    - name: Create GitHub Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref_name }}
+        release_name: Risk-Throne ${{ github.ref_name }}
+        body: |
+          ## Risk-Throne Framework Release
+          
+          ### What's Changed
+          - Comprehensive risk assessment framework
+          - Pattern-based architecture from plundered domains
+          - UURF taxonomy integration
+          - Complete testing suite
+          
+          ### Framework Components
+          1. **The Sceptre** - Classification instrument
+          2. **Risk Scorer** - Quantitative risk assessment
+          3. **Trend Predictor** - Risk trend forecasting
+          4. **System Reliability** - Failure prediction
+          5. **Systemic Dependency** - Architecture risk mapping
+          6. **Risk Intelligence** - External intelligence gathering
+          
+          ### Quick Start
+          ```bash
+          git clone https://github.com/${{ github.repository }}.git
+          cd risk-throne
+          pip install -r requirements.txt
+          python instruments/sceptre/classifier.py
+          ```
+        draft: false
+        prerelease: false
+    
+    - name: Upload Release Assets
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./dist/risk_throne-0.1.0-py3-none-any.whl
+        asset_name: risk_throne-0.1.0-py3-none-any.whl
+        asset_content_type: application/zip
+    
+    - name: Upload Source Distribution
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./dist/risk-throne-0.1.0.tar.gz
+        asset_name: risk-throne-0.1.0.tar.gz
+        asset_content_type: application/gzip

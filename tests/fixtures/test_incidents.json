@@ -1,0 +1,17 @@
+[
+  {
+    "description": "API authentication bypass allows unauthorized data access",
+    "expected_system_types": ["digital"],
+    "expected_failure_modes": ["technical", "adversarial"]
+  },
+  {
+    "description": "Algorithmic trading system exploits market microstructure",
+    "expected_system_types": ["digital", "socio_technical"],
+    "expected_failure_modes": ["adversarial", "incentive"]
+  },
+  {
+    "description": "Autonomous vehicle misinterprets construction signage",
+    "expected_system_types": ["autonomous", "hybrid"],
+    "expected_failure_modes": ["technical", "information"]
+  }
+]

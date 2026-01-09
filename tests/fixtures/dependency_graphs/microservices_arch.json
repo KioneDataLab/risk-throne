@@ -1,0 +1,51 @@
+{
+  "api_gateway": {
+    "dependencies": ["user_service", "product_service", "order_service", "payment_service"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 10,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "user_service": {
+    "dependencies": ["auth_service", "user_db", "notification_service"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 20,
+    "system_type": "digital",
+    "team_size": 4
+  },
+  "product_service": {
+    "dependencies": ["product_db", "image_service", "search_service"],
+    "failure_impact": "HIGH",
+    "recovery_time_minutes": 25,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "order_service": {
+    "dependencies": ["order_db", "inventory_service", "user_service", "payment_service"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 30,
+    "system_type": "digital",
+    "team_size": 5
+  },
+  "payment_service": {
+    "dependencies": ["payment_gateway", "fraud_detection", "transaction_db"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 40,
+    "system_type": "digital",
+    "team_size": 6
+  },
+  "auth_service": {
+    "dependencies": ["auth_db", "key_management"],
+    "failure_impact": "CRITICAL",
+    "recovery_time_minutes": 35,
+    "system_type": "digital",
+    "team_size": 3
+  },
+  "notification_service": {
+    "dependencies": ["email_service", "sms_gateway", "push_service"],
+    "failure_impact": "MEDIUM",
+    "recovery_time_minutes": 15,
+    "system_type": "digital",
+    "team_size": 2
+  }
+}
